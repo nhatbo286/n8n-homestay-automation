@@ -1,0 +1,94 @@
+{
+  "name": "Booking Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "booking",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      },
+      "id": "Webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{json:{name:$json.name||'Guest',phone:$json.phone,checkin:$json.checkin,checkout:$json.checkout,notes:$json.notes||''}}];"
+      },
+      "id": "Prep",
+      "name": "Prep Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        480,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "{{YOUR_SHEET_ID}}",
+        "range": "Bookings!A:E",
+        "valueInputMode": "RAW",
+        "options": {}
+      },
+      "id": "Sheets",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "{{YOUR_CHAT_ID}}",
+        "text": "New booking: {{$json.name}} ({{$json.checkin}} \u2192 {{$json.checkout}})"
+      },
+      "id": "Telegram",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        760,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prep Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep Data": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false
+}
